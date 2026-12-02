@@ -1,14 +1,12 @@
 name: Atualizar painel fiscal
 
+# Disparado de hora em hora pelo cron-job.org (07h às 18h, seg a sex)
+# ou manualmente pelo botão "Run workflow".
 on:
-  schedule:
-    # de hora em hora, das 07h às 19h (Brasília), segunda a sexta
-    # (o GitHub usa horário UTC: 10h–22h UTC = 07h–19h em Brasília)
-    - cron: "7 10-22 * * 1-5"
-  workflow_dispatch:   # botão "Run workflow" para atualizar na hora
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -33,17 +31,6 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
-
-      # Mantém o agendamento ativo: o GitHub pausa robôs de repositórios sem nenhuma alteração por 60 dias.
-      - name: Manter ativo (1x por semana)
-        if: github.event_name == 'schedule'
-        run: |
-          if [ "$(date +%u%H)" = "107" ]; then
-            date > .ativo
-            git config user.name "painel-bot"
-            git config user.email "painel-bot@users.noreply.github.com"
-            git add .ativo && git commit -m "manter agendamento ativo" && git push || true
-          fi
 
   publicar:
     needs: gerar
