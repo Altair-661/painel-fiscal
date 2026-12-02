@@ -1,0 +1,4 @@
+Sons opcionais (mp3, wav ou ogg). Sem arquivo, o painel usa um som sintetizado.
+  meta.mp3      -> toca quando a equipe bate a meta
+  alerta.mp3    -> toca quando ha guia vencendo amanha/hoje/atrasada
+  operador.mp3  -> toca quando um operador zera a parte dele

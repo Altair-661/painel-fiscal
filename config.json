@@ -1,0 +1,188 @@
+{
+  "token_api": "",
+  "titulo": "Metas Fiscais",
+  "porta": 8080,
+  "atualizar_a_cada_min": 60,
+  "requisicoes_por_minuto": 85,
+  "departamentos": [
+    18,
+    36
+  ],
+  "meses_atrasadas": 1,
+  "marcos_dia": [
+    15,
+    20,
+    25,
+    31
+  ],
+  "alerta_dias_antes": 1,
+  "repetir_som_alerta_min": 60,
+  "cards_por_tela": 8,
+  "segundos_por_tela": 20,
+  "ordem_operadores": "pendentes",
+  "ocultar_operadores": [
+    "Sem responsável"
+  ],
+  "apelidos": {},
+  "obrigacoes": [
+    {
+      "rotulo": "Parcelamento",
+      "contem": [
+        "PARCELAMENTO",
+        "PARCSN"
+      ],
+      "nao_contem": [
+        "CONFERIR",
+        "ACOMPANHAR",
+        "RELATORIO",
+        "SEMPRE",
+        "ENVIAR",
+        "EMAIL",
+        "E MAIL"
+      ]
+    },
+    {
+      "rotulo": "DAS MEI",
+      "contem": [
+        "SIMPLES NACIONAL MEI",
+        "DAS MEI"
+      ],
+      "nao_contem": [
+        "CONFERIR",
+        "RELATORIO"
+      ]
+    },
+    {
+      "rotulo": "DAS",
+      "contem": [
+        " DAS "
+      ],
+      "nao_contem": [
+        "MEI",
+        "PGDAS",
+        "OBRIGAC",
+        "DEFIS",
+        "CONFERIR",
+        "RELATORIO",
+        "ENVIAR",
+        "EMAIL",
+        "E MAIL",
+        "NOTAS"
+      ]
+    },
+    {
+      "rotulo": "ICMS",
+      "contem": [
+        "ICMS",
+        "DIFAL",
+        "DIFERENCIAL DE ALIQUOTA",
+        "ANTECIPACAO ALIQUOTA"
+      ],
+      "nao_contem": [
+        "SPED",
+        "EFD",
+        "GIA",
+        "DESTDA",
+        "DECLARA",
+        "SINTEGRA",
+        "RELATORIO",
+        "APURACAO",
+        "CONFERIR",
+        "ACOMPANHAR"
+      ]
+    },
+    {
+      "rotulo": "ISSQN",
+      "contem": [
+        " ISS",
+        "ISSQN"
+      ],
+      "nao_contem": [
+        "DECLARA",
+        " DES ",
+        "DMS",
+        "LIVRO",
+        "DESIF",
+        "REINF",
+        "ESCRITURA",
+        "RELATORIO",
+        "CONFERIR",
+        "INCLUIR",
+        "ALIQUOTA",
+        "ENVIAR",
+        "EMAIL",
+        "E MAIL"
+      ]
+    },
+    {
+      "rotulo": "PIS/COFINS",
+      "contem": [
+        " PIS ",
+        "COFINS"
+      ],
+      "nao_contem": [
+        "SPED",
+        "EFD",
+        "DCTF",
+        "CONTRIBUIC",
+        "RELATORIO",
+        "CONFERIR"
+      ]
+    },
+    {
+      "rotulo": "IRPJ/CSLL",
+      "contem": [
+        "IRPJ",
+        "CSLL"
+      ],
+      "nao_contem": [
+        "ECF",
+        "DCTF",
+        "ECD",
+        "REDARF",
+        "ACOMPANHAR",
+        "RELATORIO",
+        "CONFERIR"
+      ]
+    },
+    {
+      "rotulo": "IRRF/CSRF",
+      "contem": [
+        "IRRF",
+        "CSRF"
+      ],
+      "nao_contem": [
+        "DIRF",
+        "REINF",
+        "RELATORIO",
+        "CONFERIR"
+      ]
+    },
+    {
+      "rotulo": "IPI",
+      "contem": [
+        " IPI "
+      ],
+      "nao_contem": [
+        "SPED",
+        "EFD",
+        "ICMS"
+      ]
+    },
+    {
+      "rotulo": "DARF",
+      "contem": [
+        " DARF "
+      ],
+      "nao_contem": [
+        "REDARF",
+        "CONFERIR",
+        "ACOMPANHAR",
+        "RELATORIO",
+        "ENVIAR",
+        "EMAIL"
+      ]
+    }
+  ],
+  "amostra_listagem": 9999
+}

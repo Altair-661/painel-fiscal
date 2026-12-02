@@ -1,0 +1,4 @@
+Coloque aqui a foto de cada operador (jpg, png ou webp).
+Nome do arquivo = primeiro nome, nome completo, parte do e-mail antes do @ ou ID do usuario no Acessorias.
+Exemplos: djan.jpg   juliana-oliveira.png   142332.jpg
+Sem foto, o painel mostra as iniciais em um circulo colorido.

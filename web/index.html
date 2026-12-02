@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metas Fiscais</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --bg:#0b1220; --panel:#121b2e; --panel2:#18233a; --line:#24314d;
+    --txt:#eef2f8; --muted:#8b98b3; --accent:#4f8cff;
+    --ok:#22c55e; --warn:#f5b301; --hot:#ff7a1a; --late:#ef4444;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--txt);
+    font-family:"Segoe UI",Inter,Roboto,system-ui,sans-serif;overflow:hidden}
+  body{display:flex;flex-direction:column;font-size:1.05vw}
+
+  /* ---------- alerta ---------- */
+  #alerta{display:none;background:var(--late);color:#fff;padding:.7vw 1.6vw;
+    font-weight:800;font-size:1.45vw;align-items:center;gap:1.2vw;animation:pulso 1.2s infinite;overflow:hidden;white-space:nowrap}
+  #alerta.on{display:flex}
+  #alerta .ico{font-size:2vw}
+  #alerta .rolagem{overflow:hidden;flex:1}
+  #alerta .faixa{display:inline-block;padding-left:100%;animation:rolar 28s linear infinite}
+  #alerta .faixa.curta{padding-left:0;animation:none}
+  @keyframes pulso{0%,100%{background:#b91c1c}50%{background:#ef4444}}
+  @keyframes rolar{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
+  /* ---------- topo ---------- */
+  header{display:grid;grid-template-columns:1.1fr 1.4fr .8fr;gap:2vw;align-items:center;padding:1.4vw 2vw 1vw}
+  .titulo h1{font-size:2.3vw;font-weight:800;letter-spacing:-.02em}
+  .titulo .meta-lbl{margin-top:.35vw;font-size:1.25vw;color:var(--muted)}
+  .titulo .meta-lbl b{color:var(--txt)}
+  .prog .nums{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.5vw}
+  .prog .grande{font-size:2.6vw;font-weight:800}
+  .prog .grande small{font-size:1.3vw;color:var(--muted);font-weight:600}
+  .prog .pct{font-size:2.2vw;font-weight:800;color:var(--accent)}
+  .barra{height:1.5vw;background:var(--panel2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .barra>i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#22c55e);border-radius:99px;transition:width 1.2s}
+  .relogio{text-align:right}
+  .relogio .hora{font-size:3vw;font-weight:800;font-variant-numeric:tabular-nums}
+  .relogio .data{font-size:1.15vw;color:var(--muted)}
+  .relogio .upd{font-size:.95vw;color:var(--muted);margin-top:.3vw}
+  .relogio .upd.erro{color:var(--warn)}
+
+  /* ---------- cards ---------- */
+  main{flex:1;padding:0 2vw;display:grid;gap:1.1vw;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;min-height:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:1vw;padding:1.1vw 1.2vw;display:flex;flex-direction:column;min-height:0;overflow:hidden;position:relative}
+  .card.quente{border-color:var(--late);box-shadow:0 0 0 2px rgba(239,68,68,.35) inset}
+  .card.feito{background:linear-gradient(160deg,#0f2a1d,#10261c);border-color:#1f6f43}
+  .cab{display:flex;align-items:center}
+  .cab>*+*{margin-left:1vw}
+  .foto{width:4.6vw;height:4.6vw;border-radius:50%;flex:none;object-fit:cover;border:.2vw solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.7vw;color:#fff}
+  .card.feito .foto{border-color:var(--ok)}
+  .nome{font-size:1.4vw;font-weight:800;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .sub{font-size:.95vw;color:var(--muted);margin-top:.2vw}
+  .mini{height:.45vw;background:var(--panel2);border-radius:99px;margin-top:.45vw;overflow:hidden}
+  .mini>i{display:block;height:100%;background:var(--ok)}
+  .qtd{margin-left:auto;text-align:right}
+  .qtd b{display:block;font-size:3.2vw;line-height:1;font-weight:900}
+  .qtd span{font-size:.85vw;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  ul.grupos{list-style:none;margin-top:.8vw;display:flex;flex-direction:column;min-height:0}
+  ul.grupos li+li{margin-top:.35vw}
+  ul.grupos li{display:grid;grid-template-columns:2.6vw 1fr auto;align-items:center;gap:.6vw;
+    background:var(--panel2);border-radius:.6vw;padding:.35vw .7vw;font-size:1.15vw}
+  ul.grupos li .n{font-weight:900;font-size:1.5vw;text-align:center}
+  ul.grupos li .cat{font-weight:700}
+  ul.grupos li .cat small{display:block;color:var(--muted);font-weight:500;font-size:.9vw}
+  .chip{font-size:.8vw;font-weight:800;padding:.2vw .55vw;border-radius:99px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+  .c-late{background:var(--late);color:#fff}
+  .c-hoje{background:var(--late);color:#fff;animation:pisca 1s infinite}
+  .c-amanha{background:var(--hot);color:#111}
+  .c-perto{background:var(--warn);color:#111}
+  .c-ok{background:#24314d;color:#c9d4ea}
+  @keyframes pisca{50%{opacity:.45}}
+  .mais{font-size:.95vw;color:var(--muted);margin-top:.35vw}
+  .feito-msg{margin:auto;text-align:center;color:#86efac}
+  .feito-msg b{display:block;font-size:3.4vw}
+  .feito-msg span{font-size:1.3vw;font-weight:700}
+
+  /* ---------- rodapé ---------- */
+  footer{display:flex;justify-content:space-between;align-items:center;padding:.9vw 2vw;color:var(--muted);font-size:1vw}
+  .dots{display:flex;gap:.5vw}
+  .dots i{width:.7vw;height:.7vw;border-radius:50%;background:var(--line)}
+  .dots i.on{background:var(--accent)}
+  .legenda{display:flex;gap:1vw;align-items:center}
+  #demo{color:var(--warn);font-weight:800}
+
+  /* ---------- sobreposições ---------- */
+  .tela-cheia{position:fixed;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:20;text-align:center}
+  .tela-cheia.on{display:flex}
+  #ativar{background:rgba(5,10,20,.92);cursor:pointer}
+  #ativar b{font-size:3vw}#ativar span{font-size:1.4vw;color:var(--muted);margin-top:1vw}
+  #festa{background:radial-gradient(circle at center,#14532d 0%,#0b1220 75%);overflow:hidden}
+  #festa .t1{font-size:6vw;font-weight:900;animation:pop .6s ease-out}
+  #festa .t2{font-size:2.2vw;margin-top:1vw}
+  #festa .t3{font-size:1.5vw;margin-top:1.5vw;color:#cbd5e1}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .confete{position:absolute;top:-3vh;width:.9vw;height:1.4vw;opacity:.95;animation:cair linear forwards}
+  @keyframes cair{to{transform:translateY(110vh) rotate(720deg)}}
+  #toast{position:fixed;bottom:4vw;left:50%;transform:translateX(-50%) translateY(200%);background:#14532d;border:2px solid var(--ok);
+    color:#fff;padding:1vw 2vw;border-radius:1vw;font-size:1.8vw;font-weight:800;transition:transform .5s,opacity .5s;z-index:15;opacity:0;visibility:hidden}
+  #toast.on{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
+  #vazio{grid-column:1/-1;grid-row:1/-1;display:flex;align-items:center;justify-content:center;font-size:2vw;color:var(--muted)}
+</style>
+</head>
+<body>
+  <div id="alerta"><span class="ico">⚠</span><div class="rolagem"><span class="faixa" id="alertaTxt"></span></div></div>
+
+  <header>
+    <div class="titulo">
+      <h1 id="titulo">Metas Fiscais</h1>
+      <div class="meta-lbl" id="metaLbl">Carregando…</div>
+    </div>
+    <div class="prog">
+      <div class="nums">
+        <div class="grande" id="progNum">–</div>
+        <div class="pct" id="progPct"></div>
+      </div>
+      <div class="barra"><i id="progBar" style="width:0%"></i></div>
+    </div>
+    <div class="relogio">
+      <div class="hora" id="hora">--:--</div>
+      <div class="data" id="data"></div>
+      <div class="upd" id="upd"></div>
+    </div>
+  </header>
+
+  <main id="grade"></main>
+
+  <footer>
+    <div class="legenda">
+      <span class="chip c-late">Atrasada</span><span class="chip c-hoje" style="animation:none">Hoje</span>
+      <span class="chip c-amanha">Amanhã</span><span class="chip c-perto">Até 3 dias</span>
+      <span id="demo"></span>
+    </div>
+    <div id="proxima"></div>
+    <div class="dots" id="dots"></div>
+  </footer>
+
+  <div id="ativar" class="tela-cheia"><b>Clique para iniciar o painel</b><span>(necessário uma vez para liberar os sinais sonoros)</span></div>
+  <div id="festa" class="tela-cheia"><div class="t1">META BATIDA!</div><div class="t2" id="festaT2"></div><div class="t3" id="festaT3"></div></div>
+  <div id="toast"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const DIAS = ["dom","seg","ter","qua","qui","sex","sáb"];
+const CORES = ["#2563eb","#7c3aed","#db2777","#ea580c","#0891b2","#16a34a","#ca8a04","#4f46e5","#be123c","#0d9488"];
+let estado = null, pagina = 0, ultimaChave = null, ultimaAte = null, pendAnterior = {}, ultimoSomAlerta = 0, timerPagina = null;
+
+function T(k,def){ return (estado && estado.tela && estado.tela[k] != null) ? estado.tela[k] : def; }
+function nOps(){ return (estado && estado.operadores) ? estado.operadores.length : 0; }
+function esc(s){return String(s == null ? "" : s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function dataBR(iso, comDia){ if(!iso) return ""; const [y,m,d]=iso.slice(0,10).split("-").map(Number);
+  const dt=new Date(y,m-1,d); return `${d<10?"0"+d:d}/${m<10?"0"+m:m}`+(comDia?` (${DIAS[dt.getDay()]})`:""); }
+function horaBR(iso){ return iso ? iso.slice(11,16) : "--:--"; }
+function iniciais(n){ const p=String(n||"?").trim().split(/\s+/); return ((p[0]||"?")[0]+(p.length>1?p[p.length-1][0]:"")).toUpperCase(); }
+function cor(n){ let h=0; for(const c of String(n)) h=(h*31+c.charCodeAt(0))|0; return CORES[Math.abs(h)%CORES.length]; }
+function chipDe(dias){
+  if(dias<0) return ["c-late", `Atrasada ${-dias}d`];
+  if(dias===0) return ["c-hoje","Vence hoje"];
+  if(dias===1) return ["c-amanha","Amanhã"];
+  if(dias<=3) return ["c-perto",`em ${dias} dias`];
+  return ["c-ok",`em ${dias} dias`];
+}
+
+/* ---------------- som (sintetizado; troca por arquivo em /sons se existir) ---------------- */
+let ctx = null;
+function audio(){ if(!ctx){ try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return ctx; }
+function tom(freq, ini, dur, tipo="sine", vol=.25){
+  const a=audio(); if(!a) return; const o=a.createOscillator(), g=a.createGain();
+  o.type=tipo; o.frequency.value=freq; o.connect(g); g.connect(a.destination);
+  const t=a.currentTime+ini; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.02);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur); o.start(t); o.stop(t+dur+.05);
+}
+function tocar(tipo){
+  const arq = estado && estado.sons ? estado.sons[tipo] : null;
+  if(arq){ const el=new Audio(arq); el.play().catch(()=>sintetico(tipo)); return; }
+  sintetico(tipo);
+}
+function sintetico(tipo){
+  if(tipo==="meta"){ [523,659,784,1047,784,1047].forEach((f,i)=>tom(f,i*.16,.5,"triangle",.3)); }
+  else if(tipo==="alerta"){ for(let i=0;i<3;i++){ tom(880,i*.5,.22,"square",.18); tom(660,i*.5+.24,.22,"square",.18);} }
+  else { tom(988,0,.25,"sine",.25); tom(1319,.12,.45,"sine",.25); }
+}
+
+/* ---------------- render ---------------- */
+function render(){
+  if(!estado) return;
+  const m = estado.meta || {};
+  $("titulo").textContent = T("titulo","Metas Fiscais");
+  document.title = $("titulo").textContent;
+
+  if(estado.status === "carregando" || !estado.meta){
+    $("metaLbl").textContent = estado.mensagem || "Buscando dados no Acessórias…";
+    const p = estado.progresso; $("progNum").innerHTML = p ? `${p.feitas}<small> / ${p.total} empresas lidas</small>` : "–";
+    $("progBar").style.width = p ? (100*p.feitas/p.total)+"%" : "0%";
+    $("grade").innerHTML = `<div id="vazio">Primeira leitura do Acessórias em andamento…</div>`;
+    return;
+  }
+
+  $("metaLbl").innerHTML = m.mes_concluido
+    ? `<b>Todas as metas do mês concluídas</b> 🎉`
+    : `Meta <b>${m.numero}</b> de ${m.total_metas} · guias com vencimento <b>até ${dataBR(m.ate,true)}</b>`;
+  const pct = m.total ? Math.round(100*m.entregues/m.total) : 100;
+  $("progNum").innerHTML = `${m.entregues}<small> de ${m.total} guias entregues · faltam <b style="color:var(--txt)">${m.pendentes}</b></small>`;
+  $("progPct").textContent = pct+"%";
+  $("progBar").style.width = pct+"%";
+  $("proxima").textContent = m.proxima_ate && !m.mes_concluido
+    ? `Próxima meta (até ${dataBR(m.proxima_ate)}) aparece quando esta for concluída`
+    : "";
+  $("demo").textContent = estado.demo ? "DADOS FICTÍCIOS (modo demonstração)" : "";
+
+  const e = $("upd");
+  if(estado.status_coleta === "erro"){ e.className="upd erro"; e.textContent = `⚠ ${estado.mensagem} · dados de ${horaBR(estado.atualizado_em)}`; }
+  else if(estado.status_coleta === "atualizando"){ e.className="upd"; const p=estado.progresso;
+    e.textContent = `Atualizando…${p?` ${p.feitas}/${p.total}`:""} · dados de ${horaBR(estado.atualizado_em)}`; }
+  else { e.className="upd"; e.textContent = `Atualizado ${horaBR(estado.atualizado_em)}`; }
+
+  renderAlerta();
+  renderCards();
+}
+
+function renderAlerta(){
+  const al = estado.alertas || [];
+  if(!al.length){ $("alerta").classList.remove("on"); return; }
+  const total = al.reduce((s,a)=>s+a.qtd,0);
+  const partes = al.map(a=>{
+    const quando = a.dias<0 ? "ATRASADA" : a.dias===0 ? "VENCE HOJE" : a.dias===1 ? "VENCE AMANHÃ" : `vence ${dataBR(a.vencimento)}`;
+    return `${esc(a.operador)}: ${a.qtd} ${esc(a.categoria)} (${quando} – ${dataBR(a.vencimento)})`;
+  });
+  const t = $("alertaTxt");
+  t.innerHTML = `${total} guia${total>1?"s":""} em aberto perto do vencimento  ▸  ` + partes.join("   •   ");
+  t.classList.toggle("curta", partes.length<=2);
+  $("alerta").classList.add("on");
+  const rep = T("repetir_som_alerta_min",60)*60000;
+  if(Date.now()-ultimoSomAlerta > rep){ ultimoSomAlerta = Date.now(); tocar("alerta"); }
+}
+
+function renderCards(){
+  const ops = estado.operadores || [];
+  const porTela = T("cards_por_tela",8);
+  const paginas = Math.max(1, Math.ceil(ops.length/porTela));
+  if(pagina >= paginas) pagina = 0;
+  const vis = ops.slice(pagina*porTela, pagina*porTela+porTela);
+  const g = $("grade");
+  const col = Math.min(4, Math.max(1, Math.ceil(Math.min(porTela, Math.max(vis.length,1))/2)));
+  g.style.gridTemplateColumns = `repeat(${vis.length<=3?Math.max(vis.length,1):col},1fr)`;
+  if(!vis.length){ g.innerHTML = `<div id="vazio">Nenhuma guia nesta meta.</div>`; }
+  else g.innerHTML = vis.map(cardHTML).join("");
+  $("dots").innerHTML = paginas>1 ? Array.from({length:paginas},(_,i)=>`<i class="${i===pagina?"on":""}"></i>`).join("") : "";
+}
+
+function maxLinhas(){
+  // altura disponível no card ÷ altura de uma linha (~3.4vw), mínimo 2
+  const g=$("grade"), linhas = nOps() > Math.min(4,T("cards_por_tela",8)) ? 2 : 1;
+  const alturaCard = g.clientHeight/linhas - g.clientHeight*0.01;
+  const vw = window.innerWidth/100;
+  return Math.max(1, Math.floor((alturaCard - 10.5*vw) / (3.4*vw)));
+}
+function cardHTML(o){
+  const foto = o.foto
+    ? `<img class="foto" src="${esc(o.foto)}" alt="">`
+    : `<div class="foto" style="background:${cor(o.nome)}">${esc(iniciais(o.nome_curto))}</div>`;
+  const pct = o.total ? Math.round(100*o.entregues/o.total) : 100;
+  const head = `<div class="cab">${foto}<div style="min-width:0;flex:1">
+      <div class="nome">${esc(o.nome_curto)}</div>
+      <div class="sub">${o.entregues} de ${o.total} entregues</div>
+      <div class="mini"><i style="width:${pct}%"></i></div></div>
+      ${o.pendentes?`<div class="qtd"><b>${o.pendentes}</b><span>em aberto</span></div>`:""}</div>`;
+  if(!o.pendentes) return `<div class="card feito">${head}<div class="feito-msg"><b>✓</b><span>Meta batida!</span></div></div>`;
+  const quente = o.grupos.some(x=>x.dias<=1);
+  const MAX = maxLinhas(), lista = o.grupos.slice(0,MAX);
+  const li = lista.map(x=>{ const [c,t]=chipDe(x.dias);
+    return `<li><span class="n">${x.qtd}</span><span class="cat">${esc(x.categoria)}<small>vence ${dataBR(x.vencimento,true)}</small></span><span class="chip ${c}">${t}</span></li>`;}).join("");
+  const resto = o.grupos.slice(lista.length).reduce((s,x)=>s+x.qtd,0);
+  return `<div class="card ${quente?"quente":""}">${head}<ul class="grupos">${li}</ul>${resto?`<div class="mais">+ ${resto} em outros vencimentos</div>`:""}</div>`;
+}
+
+/* ---------------- eventos: meta batida / operador zerou ---------------- */
+function verificarEventos(novo){
+  const m = novo.meta; if(!m) return;
+  if(ultimaChave && ultimaChave !== m.chave){
+    $("festaT2").textContent = m.mes_concluido ? "Todas as guias do mês foram entregues!" :
+      (ultimaAte ? `Todas as guias com vencimento até ${dataBR(ultimaAte)} foram entregues` : "Meta concluída");
+    $("festaT3").textContent = m.mes_concluido ? "" : `Próximo desafio: ${m.total - m.entregues} guias até ${dataBR(m.ate,true)}`;
+    festa();
+  } else if(ultimaChave === m.chave){
+    for(const o of novo.operadores||[]){
+      if((pendAnterior[o.id]||0) > 0 && o.pendentes === 0) toast(`🎉 ${o.nome_curto} zerou a meta!`);
+    }
+  }
+  ultimaChave = m.chave; ultimaAte = m.ate;
+  pendAnterior = {}; (novo.operadores||[]).forEach(o=>{ pendAnterior[o.id]=o.pendentes; });
+}
+function festa(){
+  const f=$("festa"); f.querySelectorAll(".confete").forEach(x=>x.remove());
+  for(let i=0;i<140;i++){ const c=document.createElement("i"); c.className="confete";
+    c.style.left=Math.random()*100+"vw"; c.style.background=CORES[i%CORES.length];
+    c.style.animationDuration=(3+Math.random()*4)+"s"; c.style.animationDelay=(Math.random()*2)+"s"; f.appendChild(c); }
+  f.classList.add("on"); tocar("meta"); setTimeout(()=>tocar("meta"),2500);
+  setTimeout(()=>f.classList.remove("on"), 20000);
+}
+function toast(t){ const e=$("toast"); e.textContent=t; e.classList.add("on"); tocar("operador"); setTimeout(()=>e.classList.remove("on"),8000); }
+
+/* ---------------- ciclo ---------------- */
+async function buscar(){
+  try{
+    const r = await fetch("estado.json?t="+Date.now(),{cache:"no-store"}); const novo = await r.json();
+    if(novo.meta && novo.status==="ok") verificarEventos(novo);
+    estado = novo; render();
+  }catch(e){ $("upd").className="upd erro"; $("upd").textContent="⚠ Sem conexão – tentando de novo"+(estado&&estado.atualizado_em?" · dados de "+horaBR(estado.atualizado_em):""); }
+}
+function relogio(){
+  const d=new Date(); $("hora").textContent=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  const t=d.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"}); $("data").textContent=t.charAt(0).toUpperCase()+t.slice(1);
+}
+function girarPagina(){
+  clearTimeout(timerPagina);
+  const ops=nOps(), porTela=T("cards_por_tela",8);
+  if(ops>porTela){ pagina=(pagina+1)%Math.ceil(ops/porTela); renderCards(); }
+  timerPagina=setTimeout(girarPagina,T("segundos_por_tela",20)*1000);
+}
+
+window.addEventListener("resize",()=>estado&&renderCards());
+function iniciar(){
+  $("ativar").classList.remove("on"); var ac=audio(); if(ac && ac.resume) ac.resume();
+  relogio(); setInterval(relogio,1000);
+  buscar(); setInterval(buscar,30000);
+  timerPagina=setTimeout(girarPagina,20000);
+  // recarrega a página 1x por dia (madrugada) para evitar travamentos do navegador da TV
+  setInterval(()=>{ const d=new Date(); if(d.getHours()===4 && d.getMinutes()===0) location.reload(); },60000);
+}
+// Se o navegador já permite som (Chrome com --autoplay-policy), começa direto; senão pede um clique.
+const a = audio();
+if(a && a.state === "running") iniciar();
+else { $("ativar").classList.add("on"); $("ativar").addEventListener("click", iniciar, {once:true}); }
+// testes: ?festa=1 ou ?alerta=1
+if(location.search.includes("festa=1")) setTimeout(festa,1500);
+</script>
+</body>
+</html>
