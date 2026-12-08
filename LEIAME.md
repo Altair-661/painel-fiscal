@@ -35,6 +35,8 @@ Roda 100% no PC ligado à TV e **não consome tokens do Claude**: ele fala diret
 | Campo | O que faz |
 |---|---|
 | `marcos_dia` | Dias que fecham cada mini meta. Ex.: `[10, 15, 20, 31]` |
+| `marco_dia_util` | `true` (padrão) = se o marco cair em sábado, domingo ou feriado, o corte vai para o próximo dia útil, acompanhando a prorrogação das guias. Ex.: marco 20 num domingo vira segunda, dia 21. O último marco nunca passa do fim do mês |
+| `feriados_extras` | Feriados estaduais/municipais que também adiam o corte. Ex.: `["2026-08-15"]`. Os nacionais (inclusive Carnaval, Sexta-feira Santa e Corpus Christi) já estão no código |
 | `alerta_dias_antes` | `1` = alerta quando falta 1 dia (e também no dia e para as atrasadas) |
 | `atualizar_a_cada_min` | Intervalo de leitura do Acessórias (padrão 60) |
 | `departamentos` | IDs dos setores. Fiscal = `18`, MEI = `36`. Ex.: `[18, 36]` |

@@ -77,6 +77,47 @@ def fim_do_mes(d):
     return d.replace(day=calendar.monthrange(d.year, d.month)[1])
 
 
+def pascoa(ano):
+    """Domingo de Páscoa (algoritmo de Meeus/Jones/Butcher)."""
+    a, b, c = ano % 19, ano // 100, ano % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    mes = (h + l - 7 * m + 114) // 31
+    dia = (h + l - 7 * m + 114) % 31 + 1
+    return dt.date(ano, mes, dia)
+
+
+def feriados(ano, cfg=None):
+    """Dias sem expediente bancário nacional + datas extras do config (feriados estaduais/municipais).
+    Fixos: 01/01, 21/04, 01/05, 07/09, 12/10, 02/11, 15/11, 20/11, 25/12.
+    Móveis: segunda e terça de Carnaval, Sexta-feira Santa e Corpus Christi (sem expediente bancário)."""
+    fixos = [(1, 1), (4, 21), (5, 1), (9, 7), (10, 12), (11, 2), (11, 15), (11, 20), (12, 25)]
+    dias = {dt.date(ano, m, d) for m, d in fixos}
+    p = pascoa(ano)
+    for delta in (-48, -47, -2, 60):
+        dias.add(p + dt.timedelta(days=delta))
+    for x in (cfg or {}).get("feriados_extras", []):
+        d = parse_data(x)
+        if d and d.year == ano:
+            dias.add(d)
+    return dias
+
+
+def proximo_dia_util(d, cfg=None):
+    """Se d cair em sábado, domingo ou feriado, devolve o próximo dia útil."""
+    fer = feriados(d.year, cfg)
+    while d.weekday() >= 5 or d in fer:
+        d += dt.timedelta(days=1)
+        if d.month == 1 and d.day == 1:
+            fer = feriados(d.year, cfg)
+    return d
+
+
 # ------------------------------------------------------------------ API REST
 class LimitadorTaxa:
     """A API permite 100 req/min (janela deslizante). Ficamos abaixo disso."""
@@ -291,9 +332,18 @@ def montar_estado(itens, cfg, hoje=None):
     hoje = hoje or dt.date.today()
     ini_mes, fim_mes = hoje.replace(day=1), fim_do_mes(hoje)
 
-    # Marcos (fechamento de cada mini meta) dentro do mês corrente
-    marcos = sorted({min(int(d), fim_mes.day) for d in cfg.get("marcos_dia", [15, 20, 25, 31])} | {fim_mes.day})
-    marcos = [hoje.replace(day=d) for d in marcos]
+    # Marcos (fechamento de cada mini meta) dentro do mês corrente.
+    # Se o dia do marco cair em fim de semana ou feriado, o corte vai para o próximo dia útil,
+    # igual à prorrogação dos vencimentos (ex.: marco 20 num domingo -> corte na segunda 21).
+    # O último marco nunca passa do fim do mês, porque o painel só lê as guias do mês corrente.
+    dias_marco = {min(int(d), fim_mes.day) for d in cfg.get("marcos_dia", [15, 20, 25, 31])} | {fim_mes.day}
+    marcos = set()
+    for d in dias_marco:
+        m = hoje.replace(day=d)
+        if cfg.get("marco_dia_util", True):
+            m = min(proximo_dia_util(m, cfg), fim_mes)
+        marcos.add(m)
+    marcos = sorted(marcos)
 
     def no_marco(i, limite):
         v = dt.date.fromisoformat(i["vencimento"])

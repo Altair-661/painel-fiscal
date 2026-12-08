@@ -15,6 +15,8 @@
     25,
     31
   ],
+  "marco_dia_util": true,
+  "feriados_extras": [],
   "alerta_dias_antes": 1,
   "repetir_som_alerta_min": 60,
   "cards_por_tela": 8,
@@ -38,7 +40,8 @@
         "SEMPRE",
         "ENVIAR",
         "EMAIL",
-        "E MAIL"
+        "E MAIL",
+        "ENVIO"
       ]
     },
     {
@@ -49,7 +52,12 @@
       ],
       "nao_contem": [
         "CONFERIR",
-        "RELATORIO"
+        "RELATORIO",
+        "ENVIO",
+        "ENVIAR",
+        "ZAP",
+        "EMAIL",
+        "E MAIL"
       ]
     },
     {
@@ -67,7 +75,8 @@
         "ENVIAR",
         "EMAIL",
         "E MAIL",
-        "NOTAS"
+        "NOTAS",
+        "ENVIO"
       ]
     },
     {
@@ -88,7 +97,8 @@
         "RELATORIO",
         "APURACAO",
         "CONFERIR",
-        "ACOMPANHAR"
+        "ACOMPANHAR",
+        "ENVIO"
       ]
     },
     {
@@ -111,7 +121,8 @@
         "ALIQUOTA",
         "ENVIAR",
         "EMAIL",
-        "E MAIL"
+        "E MAIL",
+        "ENVIO"
       ]
     },
     {
@@ -126,7 +137,8 @@
         "DCTF",
         "CONTRIBUIC",
         "RELATORIO",
-        "CONFERIR"
+        "CONFERIR",
+        "ENVIO"
       ]
     },
     {
@@ -142,7 +154,8 @@
         "REDARF",
         "ACOMPANHAR",
         "RELATORIO",
-        "CONFERIR"
+        "CONFERIR",
+        "ENVIO"
       ]
     },
     {
@@ -155,7 +168,8 @@
         "DIRF",
         "REINF",
         "RELATORIO",
-        "CONFERIR"
+        "CONFERIR",
+        "ENVIO"
       ]
     },
     {
@@ -166,7 +180,8 @@
       "nao_contem": [
         "SPED",
         "EFD",
-        "ICMS"
+        "ICMS",
+        "ENVIO"
       ]
     },
     {
@@ -180,7 +195,8 @@
         "ACOMPANHAR",
         "RELATORIO",
         "ENVIAR",
-        "EMAIL"
+        "EMAIL",
+        "ENVIO"
       ]
     }
   ],
