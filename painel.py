@@ -197,10 +197,11 @@ class Acessorias:
                     return dados[k]
         return []
 
-    def empresas_ativas(self):
+    def empresas_ativas(self, com_deptos=False):
         todas, pagina = [], 1
         while pagina < 200:
-            lote = self._lista(self.get("/companies/ListAll/", {"Pagina": pagina, "ativa": "S"}))
+            lote = self._lista(self.get("/companies/ListAll/", {"Pagina": pagina, "ativa": "S",
+                                                                "departments": "S" if com_deptos else None}))
             if not lote:
                 break
             todas.extend(lote)
@@ -212,7 +213,11 @@ class Acessorias:
             ident = "".join(ch for ch in str(e.get("Identificador", "")) if ch.isdigit())
             if ident and ident not in vistos:
                 vistos.add(ident)
-                unicas.append({"cnpj": ident, "nome": e.get("Fantasia") or e.get("Razao") or ident})
+                deptos = {}
+                for d in e.get("Departamentos") or []:
+                    if isinstance(d, dict) and (d.get("RespNome") or "").strip():
+                        deptos[str(d.get("ID"))] = {"nome": d["RespNome"].strip(), "email": (d.get("RespEmail") or "").strip()}
+                unicas.append({"cnpj": ident, "nome": e.get("Fantasia") or e.get("Razao") or ident, "deptos": deptos})
         return unicas
 
     def entregas(self, cnpj, ini, fim, deptos, situacao=None):
@@ -288,13 +293,20 @@ def normalizar(ent, cfg):
     resp_email = c.get("RespEntregaEmail") or c.get("RespPrazoEmail") or ""
     # Usuários genéricos (ex.: "Time Fiscal"): a guia entregue por eles vai para o responsável
     # original da demanda (responsável pelo prazo), quando houver um.
+    # Se o prazo também está com o usuário genérico, usa o responsável do setor na empresa
+    # (cadastro da empresa no Acessórias > Departamentos).
     repassar = {sem_acento(x) for x in cfg.get("repassar_entregas_de", [])}
-    entregou = c.get("RespEntrega") or ent.get("RespEntrega") or ""
-    if repassar and (sem_acento(entregou) in repassar or str(c.get("RespEntregaID") or "") in repassar) \
-            and c.get("RespPrazo") and sem_acento(c.get("RespPrazo")) not in repassar:
-        resp_id = c.get("RespPrazoID") or resp_id
-        resp_nome = c.get("RespPrazo")
-        resp_email = c.get("RespPrazoEmail") or ""
+    generico = lambda nome, uid: sem_acento(nome) in repassar or str(uid or "") in repassar
+    if repassar and generico(c.get("RespEntrega") or ent.get("RespEntrega") or "", c.get("RespEntregaID")):
+        if c.get("RespPrazo") and not generico(c.get("RespPrazo"), c.get("RespPrazoID")):
+            resp_id = c.get("RespPrazoID") or resp_id
+            resp_nome = c.get("RespPrazo")
+            resp_email = c.get("RespPrazoEmail") or ""
+        else:
+            d = (ent.get("_deptos") or {}).get(str(c.get("DptoID") or ""))
+            if d and not generico(d["nome"], None):
+                resp_nome, resp_email = d["nome"], d["email"]
+                resp_id = (ent.get("_usuarios") or {}).get(d["email"].lower()) or sem_acento(d["nome"])
     return {
         "id": str(c.get("EntID") or f'{ent.get("_cnpj")}|{ent.get("Nome")}|{venc}|{ent.get("EntCompetencia", "")}'),
         "categoria": cat,
@@ -462,7 +474,15 @@ def coletar(cfg):
     deptos = ",".join(str(x) for x in cfg.get("departamentos", [18]))
     meses_atraso = int(cfg.get("meses_atrasadas", 1))
 
-    empresas = api.empresas_ativas()
+    repassa = bool(cfg.get("repassar_entregas_de"))
+    empresas = api.empresas_ativas(com_deptos=repassa)
+    usuarios = {}
+    if repassa:
+        try:
+            usuarios = {str(u.get("email") or "").strip().lower(): str(u.get("id"))
+                        for u in api.usuarios() if u.get("email") and u.get("id")}
+        except RuntimeError as e:
+            log(f"Usuários: {e}")
     log(f"{len(empresas)} empresas ativas")
     itens, vistos = [], set()
     for n, emp in enumerate(empresas, 1):
@@ -477,6 +497,7 @@ def coletar(cfg):
         for ini, fim, sit in janelas:
             try:
                 for ent in api.entregas(emp["cnpj"], ini, fim, deptos, sit):
+                    ent["_deptos"], ent["_usuarios"] = emp.get("deptos") or {}, usuarios
                     it = normalizar(ent, cfg)
                     if it and it["id"] not in vistos:
                         vistos.add(it["id"])

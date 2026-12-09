@@ -43,7 +43,7 @@ Roda 100% no PC ligado à TV e **não consome tokens do Claude**: ele fala diret
 | `obrigacoes` | Quais obrigações viram guia no painel e com que rótulo (veja abaixo) |
 | `cards_por_tela` / `segundos_por_tela` | Com muitos operadores, a tela troca de página sozinha |
 | `ocultar_operadores` | Nomes que não devem aparecer |
-| `repassar_entregas_de` | Usuários genéricos cujas entregas vão para o responsável pelo prazo da obrigação. Ex.: `["Time Fiscal"]` |
+| `repassar_entregas_de` | Usuários genéricos cujas entregas vão para o responsável original: o responsável pelo prazo da obrigação ou, se o prazo também estiver com o usuário genérico, o responsável do setor no cadastro da empresa. Ex.: `["Time Fiscal"]` |
 | `apelidos` | Nome curto na TV. Ex.: `{"Juliana Oliveira": "Ju Oliveira"}` |
 | `meses_atrasadas` | Quantos meses para trás buscar guias atrasadas em aberto |
 
