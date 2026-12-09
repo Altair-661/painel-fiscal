@@ -286,6 +286,15 @@ def normalizar(ent, cfg):
     resp_id = c.get("RespEntregaID") or c.get("RespPrazoID")
     resp_nome = c.get("RespEntrega") or ent.get("RespEntrega") or c.get("RespPrazo") or "Sem responsável"
     resp_email = c.get("RespEntregaEmail") or c.get("RespPrazoEmail") or ""
+    # Usuários genéricos (ex.: "Time Fiscal"): a guia entregue por eles vai para o responsável
+    # original da demanda (responsável pelo prazo), quando houver um.
+    repassar = {sem_acento(x) for x in cfg.get("repassar_entregas_de", [])}
+    entregou = c.get("RespEntrega") or ent.get("RespEntrega") or ""
+    if repassar and (sem_acento(entregou) in repassar or str(c.get("RespEntregaID") or "") in repassar) \
+            and c.get("RespPrazo") and sem_acento(c.get("RespPrazo")) not in repassar:
+        resp_id = c.get("RespPrazoID") or resp_id
+        resp_nome = c.get("RespPrazo")
+        resp_email = c.get("RespPrazoEmail") or ""
     return {
         "id": str(c.get("EntID") or f'{ent.get("_cnpj")}|{ent.get("Nome")}|{venc}|{ent.get("EntCompetencia", "")}'),
         "categoria": cat,
