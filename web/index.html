@@ -58,6 +58,8 @@
   .sub{font-size:.95vw;color:var(--muted);margin-top:.2vw}
   .mini{height:.45vw;background:var(--panel2);border-radius:99px;margin-top:.45vw;overflow:hidden}
   .mini>i{display:block;height:100%;background:var(--ok)}
+  .minilinha{display:flex;align-items:center;gap:.6vw}.minilinha .mini{flex:1;margin:0}
+  .minipct{font-size:1.15vw;font-weight:800;color:var(--ok);min-width:3.2vw;text-align:right;margin-right:1vw}
   .qtd{margin-left:auto;text-align:right}
   .qtd b{display:block;font-size:3.2vw;line-height:1;font-weight:900}
   .qtd span{font-size:.85vw;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
@@ -269,7 +271,7 @@ function cardHTML(o){
   const head = `<div class="cab">${foto}<div style="min-width:0;flex:1">
       <div class="nome">${esc(o.nome_curto)}</div>
       <div class="sub">${o.entregues} de ${o.total} entregues</div>
-      <div class="mini"><i style="width:${pct}%"></i></div></div>
+      <div class="minilinha"><div class="mini"><i style="width:${pct}%"></i></div><span class="minipct">${pct}%</span></div></div>
       ${o.pendentes?`<div class="qtd"><b>${o.pendentes}</b><span>em aberto</span></div>`:""}</div>`;
   if(!o.pendentes) return `<div class="card feito">${head}<div class="feito-msg"><b>✓</b><span>Meta batida!</span></div></div>`;
   const quente = o.grupos.some(x=>x.dias<=1);
