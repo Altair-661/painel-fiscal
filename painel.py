@@ -197,11 +197,24 @@ class Acessorias:
                     return dados[k]
         return []
 
-    def empresas_ativas(self, com_deptos=False):
+    @staticmethod
+    def _deptos(e):
+        deptos = {}
+        for d in (e or {}).get("Departamentos") or []:
+            if isinstance(d, dict) and (d.get("RespNome") or "").strip():
+                deptos[str(d.get("ID"))] = {"nome": d["RespNome"].strip(), "email": (d.get("RespEmail") or "").strip()}
+        return deptos
+
+    def deptos_empresa(self, cnpj, ids):
+        """Responsáveis por setor no cadastro de uma empresa (GET /companies/{cnpj}?departments=ids)."""
+        dados = self._lista(self.get(f"/companies/{cnpj}/", {"departments": ids}))
+        return self._deptos(dados[0] if dados else None)
+
+    def empresas_ativas(self, com_deptos=None):
         todas, pagina = [], 1
         while pagina < 200:
             lote = self._lista(self.get("/companies/ListAll/", {"Pagina": pagina, "ativa": "S",
-                                                                "departments": "S" if com_deptos else None}))
+                                                                "departments": com_deptos or None}))
             if not lote:
                 break
             todas.extend(lote)
@@ -213,11 +226,8 @@ class Acessorias:
             ident = "".join(ch for ch in str(e.get("Identificador", "")) if ch.isdigit())
             if ident and ident not in vistos:
                 vistos.add(ident)
-                deptos = {}
-                for d in e.get("Departamentos") or []:
-                    if isinstance(d, dict) and (d.get("RespNome") or "").strip():
-                        deptos[str(d.get("ID"))] = {"nome": d["RespNome"].strip(), "email": (d.get("RespEmail") or "").strip()}
-                unicas.append({"cnpj": ident, "nome": e.get("Fantasia") or e.get("Razao") or ident, "deptos": deptos})
+                unicas.append({"cnpj": ident, "nome": e.get("Fantasia") or e.get("Razao") or ident,
+                               "deptos": self._deptos(e)})
         return unicas
 
     def entregas(self, cnpj, ini, fim, deptos, situacao=None):
@@ -475,7 +485,9 @@ def coletar(cfg):
     meses_atraso = int(cfg.get("meses_atrasadas", 1))
 
     repassa = bool(cfg.get("repassar_entregas_de"))
-    empresas = api.empresas_ativas(com_deptos=repassa)
+    empresas = api.empresas_ativas(com_deptos=deptos if repassa else None)
+    if repassa:
+        log(f"{sum(1 for e in empresas if e['deptos'])} empresas com responsável de setor no cadastro")
     usuarios = {}
     if repassa:
         try:
@@ -497,6 +509,16 @@ def coletar(cfg):
         for ini, fim, sit in janelas:
             try:
                 for ent in api.entregas(emp["cnpj"], ini, fim, deptos, sit):
+                    c = ent.get("Config") or {}
+                    if repassa and not emp.get("deptos") and not emp.get("_deptos_lidos") and \
+                            classificar(ent.get("Nome", ""), cfg["obrigacoes"]) and \
+                            {sem_acento(c.get("RespEntrega") or ""), sem_acento(c.get("RespPrazo") or "")} & \
+                            {sem_acento(x) for x in cfg.get("repassar_entregas_de", [])}:
+                        emp["_deptos_lidos"] = True
+                        try:
+                            emp["deptos"] = api.deptos_empresa(emp["cnpj"], deptos)
+                        except RuntimeError as e:
+                            log(f"Setores de {emp['nome']}: {e}")
                     ent["_deptos"], ent["_usuarios"] = emp.get("deptos") or {}, usuarios
                     it = normalizar(ent, cfg)
                     if it and it["id"] not in vistos:
@@ -506,6 +528,9 @@ def coletar(cfg):
                 if "401" in str(e):
                     raise
                 log(f"Empresa {emp['nome']}: {e}")
+    if repassa:
+        gen = {sem_acento(x) for x in cfg.get("repassar_entregas_de", [])}
+        log(f"{sum(1 for i in itens if sem_acento(i['resp_nome']) in gen)} guias ainda com usuário genérico")
     return itens
 
 
