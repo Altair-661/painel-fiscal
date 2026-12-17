@@ -447,6 +447,10 @@ def montar_estado(itens, cfg, hoje=None):
 
     ignorar = {sem_acento(x) for x in cfg.get("ocultar_operadores", [])}
     operadores = [o for o in operadores if sem_acento(o["nome"]) not in ignorar]
+    # Lista permitida: se preenchida, só esses operadores aparecem (por nome completo ou ID do usuário).
+    permitidos = {sem_acento(x).strip() for x in cfg.get("mostrar_somente_operadores", []) if str(x).strip()}
+    if permitidos:
+        operadores = [o for o in operadores if sem_acento(o["nome"]).strip() in permitidos or str(o["id"]) in permitidos]
 
     total = len(meta_itens)
     entregues = sum(1 for i in meta_itens if i["concluida"])

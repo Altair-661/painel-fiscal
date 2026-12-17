@@ -25,6 +25,14 @@
   "ocultar_operadores": [
     "Sem responsável"
   ],
+  "mostrar_somente_operadores": [
+    "Stella",
+    "Pablo",
+    "Marcos",
+    "Victoria Luiza",
+    "Fred",
+    "Amanda Nascimento"
+  ],
   "repassar_entregas_de": [
     "Time Fiscal",
     "142440"
